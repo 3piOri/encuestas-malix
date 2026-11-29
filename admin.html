@@ -252,6 +252,13 @@
         return `¡Hola, ${record.humano || ""}! Gracias por contarme cómo estuvo el paseo de ${record.perro || "tu peludo"}. Leí tus comentarios y quiero asegurarme de que cada paseo sea una buena experiencia. Cuando puedas, cuéntame un poco más para revisar qué podemos ajustar. 🐾`;
       }
 
+      if (record.tipo_encuesta === "post-clase") {
+        if (record.estrellas < 4) {
+          return `¡Hola, ${record.humano || ""}! Gracias por compartir cómo estuvo la clase de ${record.perro || "tu peludo"}. Tomo en cuenta tus comentarios para mejorar las próximas sesiones. Si quieres, cuéntame más sobre lo que podemos ajustar. 🎓🐾`;
+        }
+        return `¡Hola, ${record.humano || ""}! Muchas gracias por compartir cómo estuvo la clase de ${record.perro || "tu peludo"}. Me alegra saber que ${record.estado_regreso || "se llevaron algo valioso de la sesión"}. ¡Seguiremos avanzando juntos! 🎓🐾`;
+      }
+
       if (record.clasificacion_interna === "Externo") {
         return `¡Hola! Muchas gracias por avisarme con confianza. Entiendo perfectamente (${(record.motivo_pausa || "").toLowerCase()}), aquí no hay ningún problema ni compromiso. Cuando todo se acomode y quieran retomar los paseos con ${record.perro || "tu peludo"}, me escribes y con muchísimo gusto agendamos de nuevo. ¡Un abrazo y apapacho para ${record.perro || "tu peludo"}! 🐾🌿`;
       }
@@ -259,8 +266,9 @@
     }
 
     function recordDetails(record) {
-      const entries = record.tipo_encuesta === "post-paseo"
-        ? [
+      let entries;
+      if (record.tipo_encuesta === "post-paseo") {
+        entries = [
           ["Humano", record.humano],
           ["Perro", record.perro],
           ["Calificación", record.estrellas == null ? null : `${record.estrellas}/5`],
@@ -269,13 +277,25 @@
           ["Recomendación (NPS)", record.nps == null ? null : `${record.nps}/10`],
           ["Comentario", record.comentario],
           ["Autoriza uso en redes", record.autoriza_redes ? "Sí" : "No"]
-        ]
-        : [
+        ];
+      } else if (record.tipo_encuesta === "post-clase") {
+        entries = [
+          ["Humano", record.humano],
+          ["Perro", record.perro],
+          ["Calificación de la clase", record.estrellas == null ? null : `${record.estrellas}/5`],
+          ["Lo que aprendió", record.estado_regreso],
+          ["Lo que más le gustó", record.lo_que_gusto],
+          ["Comentario o sugerencia", record.comentario],
+          ["Autoriza uso en redes", record.autoriza_redes ? "Sí" : "No"]
+        ];
+      } else {
+        entries = [
           ["Perro", record.perro],
           ["Motivo", record.motivo_pausa],
           ["Clasificación", record.clasificacion_interna],
           ["Nota", record.comentario]
         ];
+      }
       return entries.map(([label, value]) => `${label}: ${value || "—"}`).join("\n");
     }
 
@@ -343,7 +363,12 @@
         heading.className = "record-head";
         const title = document.createElement("span");
         title.className = "record-title";
-        title.textContent = record.tipo_encuesta === "post-paseo" ? "Post-Paseo" : "Pausa / Ajuste";
+        const surveyTitles = {
+          "post-paseo": "Post-Paseo",
+          "post-clase": "Post-Clase",
+          pausa: "Pausa / Ajuste"
+        };
+        title.textContent = surveyTitles[record.tipo_encuesta] || "Encuesta";
         const date = document.createElement("time");
         date.dateTime = record.created_at || "";
         const parsedDate = new Date(record.created_at);
