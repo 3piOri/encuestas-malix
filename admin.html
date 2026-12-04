@@ -245,6 +245,13 @@
     }
 
     function suggestedReply(record) {
+      if (record.tipo_encuesta === "post-asesoria") {
+        if (record.estrellas <= 2 || record.nps <= 2) {
+          return `¡Hola, ${record.humano || ""}! Gracias por compartir tu experiencia con tanta confianza. Lamento que la asesoría o el resultado del producto no hayan cumplido tus expectativas. Revisaré tus comentarios para entender qué podemos mejorar y dar seguimiento contigo.`;
+        }
+        return `¡Hola, ${record.humano || ""}! Muchas gracias por contarnos cómo te fue con el producto y la asesoría. Me da mucho gusto saber que tu experiencia fue positiva. Seguiremos aquí para acompañarte y resolver cualquier duda.`;
+      }
+
       if (record.tipo_encuesta === "post-paseo") {
         if (record.estrellas >= 4 && record.nps >= 9) {
           return `¡Hola, ${record.humano || ""}! Muchas gracias por compartir cómo estuvo el paseo de ${record.perro || "tu peludo"}. Me da mucho gusto saber que regresó ${(record.estado_regreso || "").toLowerCase()}. ¡Le mando un apapacho! 🐾`;
@@ -267,7 +274,17 @@
 
     function recordDetails(record) {
       let entries;
-      if (record.tipo_encuesta === "post-paseo") {
+      if (record.tipo_encuesta === "post-asesoria") {
+        entries = [
+          ["Cliente", record.humano],
+          ["Eficacia del producto", record.estrellas == null ? null : `${record.estrellas}/5`],
+          ["Resultados del producto", record.estado_regreso],
+          ["Calificación del asesor", record.nps == null ? null : `${record.nps}/5`],
+          ["Lo que destacó de la asesoría", record.lo_que_gusto],
+          ["Comentarios o sugerencias", record.comentario],
+          ["Autoriza uso del testimonio", record.autoriza_redes ? "Sí" : "No"]
+        ];
+      } else if (record.tipo_encuesta === "post-paseo") {
         entries = [
           ["Humano", record.humano],
           ["Perro", record.perro],
@@ -366,6 +383,7 @@
         const surveyTitles = {
           "post-paseo": "Post-Paseo",
           "post-clase": "Post-Clase",
+          "post-asesoria": "Post-Asesoría",
           pausa: "Pausa / Ajuste"
         };
         title.textContent = surveyTitles[record.tipo_encuesta] || "Encuesta";
